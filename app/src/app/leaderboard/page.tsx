@@ -165,6 +165,20 @@ export default function Leaderboard() {
   });
   const topBonusTrait = Object.entries(bonusTraitCounts).sort((a, b) => b[1] - a[1])[0];
 
+  // Additional appearance counts
+  const hairAtBirthCounts = countBy(predictions, (p) => p.hairAtBirth);
+  const hairTextureCounts = countBy(predictions, (p) => p.hairTexture);
+  const rosyCheeksCounts = countBy(predictions, (p) => p.rosyCheeks ? "Yes" : "No");
+
+  // Bonus prediction counts
+  const resemblesCounts = countBy(predictions, (p) => p.resembles);
+  const dimplesCounts = countBy(predictions, (p) => p.dimples ? "Yes" : "No");
+  const zodiacCounts = countBy(predictions, (p) => p.zodiac);
+
+  // Collect free-text fields (nickname, standoutFeature, temperament)
+  const nicknames = predictions.map((p) => p.nickname).filter(Boolean);
+  const standoutFeatures = predictions.map((p) => p.standoutFeature).filter(Boolean);
+
   // Weight distribution
   const weightBuckets: Record<string, number> = {};
   predictions.forEach((p) => {
@@ -261,6 +275,39 @@ export default function Leaderboard() {
             <BarChart data={hairColorCounts} />
           </div>
 
+          {/* Hair at Birth */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              👶 Hair at Birth
+            </h3>
+            <BarChart
+              data={hairAtBirthCounts}
+              colorMap={{ "Full Head": "#6B8EAE", "Some Fuzz": "#C4A265", "Bald Beauty": "#E8B4B8" }}
+            />
+          </div>
+
+          {/* Hair Texture */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              〰️ Hair Texture
+            </h3>
+            <BarChart
+              data={hairTextureCounts}
+              colorMap={{ Curly: "#C4A265", Wavy: "#6B8EAE", Straight: "#8B6914" }}
+            />
+          </div>
+
+          {/* Rosy Cheeks */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              🥰 Rosy Cheeks?
+            </h3>
+            <BarChart
+              data={rosyCheeksCounts}
+              colorMap={{ Yes: "#E8B4B8", No: "#6B8EAE" }}
+            />
+          </div>
+
           {/* Size Forecasts */}
           <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
             <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
@@ -309,6 +356,108 @@ export default function Leaderboard() {
               </div>
             </div>
           </div>
+
+          {/* Bonus Predictions */}
+          <h2 className="text-xs tracking-widest mb-3" style={{ color: "#7A7A7A" }}>
+            🐚 BONUS PREDICTIONS
+          </h2>
+
+          {/* Who Will She Resemble */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              👨‍👩‍👧 Who Will She Resemble?
+            </h3>
+            <BarChart
+              data={resemblesCounts}
+              colorMap={{ Mom: "#E8B4B8", Dad: "#6B8EAE", Both: "#C4A265" }}
+            />
+          </div>
+
+          {/* Dimples */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              😊 Dimples?
+            </h3>
+            <BarChart
+              data={dimplesCounts}
+              colorMap={{ Yes: "#C4A265", No: "#6B8EAE" }}
+            />
+          </div>
+
+          {/* Zodiac */}
+          <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+            <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+              ⭐ Zodiac Sign Predictions
+            </h3>
+            <BarChart
+              data={zodiacCounts}
+              colorMap={Object.fromEntries(
+                Object.keys(zodiacCounts).map((k) => [k, "#6B8EAE"])
+              )}
+            />
+          </div>
+
+          {/* Temperament */}
+          {topBonusTrait && (
+            <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+              <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+                🧸 Temperament Guesses
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {Object.entries(bonusTraitCounts)
+                  .sort((a, b) => b[1] - a[1])
+                  .map(([trait, count]) => (
+                    <span
+                      key={trait}
+                      className="inline-block px-3 py-1 rounded-full text-xs font-medium"
+                      style={{ backgroundColor: "#E8F0F6", color: "#4A6F8A" }}
+                    >
+                      {trait} {count > 1 ? `(${count})` : ""}
+                    </span>
+                  ))}
+              </div>
+            </div>
+          )}
+
+          {/* Nicknames */}
+          {nicknames.length > 0 && (
+            <div className="rounded-xl p-5 mb-4" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+              <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+                💕 Nickname Suggestions
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {nicknames.map((name, i) => (
+                  <span
+                    key={i}
+                    className="inline-block px-3 py-1 rounded-full text-xs font-medium"
+                    style={{ backgroundColor: "#F5EDE0", color: "#8B6914" }}
+                  >
+                    {name}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {/* Standout Features */}
+          {standoutFeatures.length > 0 && (
+            <div className="rounded-xl p-5 mb-8" style={{ backgroundColor: "white", border: "1px solid #E8DFD0" }}>
+              <h3 className="font-semibold text-sm mb-4" style={{ color: "#3A3A3A" }}>
+                ✨ Predicted Standout Features
+              </h3>
+              <div className="flex flex-wrap gap-2">
+                {standoutFeatures.map((feature, i) => (
+                  <span
+                    key={i}
+                    className="inline-block px-3 py-1 rounded-full text-xs font-medium"
+                    style={{ backgroundColor: "#E8F0F6", color: "#4A6F8A" }}
+                  >
+                    {feature}
+                  </span>
+                ))}
+              </div>
+            </div>
+          )}
 
           {/* CTA */}
           <p className="text-center text-sm mb-4" style={{ color: "#7A7A7A" }}>
